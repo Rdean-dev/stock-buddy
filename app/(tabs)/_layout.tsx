@@ -75,7 +75,7 @@ export default function TabLayout() {
       <Tabs.Screen 
         name="pattern-scanner"
         options={{
-          title: 'Scanner',
+          title: 'Pattern Scanner',
           tabBarIcon: ({color}) => <FontAwesome6 size={24} name="magnifying-glass-chart" color={color} iconStyle="solid" />
         }}
       />

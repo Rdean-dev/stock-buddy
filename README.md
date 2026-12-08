@@ -1,94 +1,150 @@
 # Stock Buddy — AI Stock Watchlist Assistant
 
-Stock Buddy is an AI-focused stock research companion being built to bring stock tracking, technical analysis, and conversational market exploration into one cross-platform application.
+Stock Buddy is a cross-platform stock research application that combines market data, technical analysis, and AI-generated research summaries within a unified research experience.
 
-The goal is to help users move from viewing market data to understanding it: explore a stock, identify candlestick patterns, and ask an AI assistant questions grounded in the data they are examining.
+Built with React Native, TypeScript, Expo, and Node.js, the application helps users explore stock performance, identify candlestick patterns, and better understand financial market information.
 
-> **Status:** In active development. Stock tracking and technical analysis form the current foundation; LLM integration and AI-assisted analysis are planned capabilities.
+> **Status:** In active development. Core stock research tools, technical pattern scanning, backend services, and AI-generated summaries have been implemented. Additional research and conversational AI features are under development or planned.
 
-## Product Vision
 
-Stock Buddy combines interactive research tools with an AI assistant designed to help users explore market information in context.
+## Current Features
 
-The product direction includes:
+### Watchlist
+- Stock price and daily performance tracking
+- Stock search and navigation
+- Sortable stock information
+- Price trend visualizations
+- Responsive desktop and mobile layouts
 
-- **AI-assisted analysis:** Generate understandable explanations of market data and detected technical patterns.
-- **Conversational research:** Ask follow-up questions about a selected stock, chart, or analysis result.
-- **Connected research tools:** Bring watchlists, stock details, historical charts, and pattern scanning into a shared workflow.
-- **Daily market insights:** Develop reports that combine market information with AI-generated explanations.
+### Stock Research Dashboard
+- Company profiles and market information
+- Interactive historical candlestick charts
+- Date-range controls and OHLC inspection
+- AI-generated price action summaries
+- AI-generated recent news summaries
+- Analyst recommendation visualizations
 
-The intended assistant will use application data and analysis results as context, helping users investigate what they see rather than relying on disconnected, generic responses.
+### Technical Pattern Scanner
+- Historical market-data normalization
+- Custom date-range filtering
+- Modular candlestick pattern-recognition algorithms
+- Selectable technical patterns
+- Interactive chart annotations and pattern legends
 
-## Current Development
+### AI-Assisted Research
+- LLM integration through OpenRouter
+- Price action summaries grounded in calculated market metrics
+- Recent news summaries generated from financial news articles
+- Backend services responsible for preparing data and communicating with the LLM
 
-The technical analysis foundation includes:
+## Application Architecture
 
-- Cross-platform interfaces built with React Native, TypeScript, and Expo
-- Watchlist and stock-detail screens with reusable components
-- Navigation using Expo Router
-- Responsive mobile and web layouts
-- Historical OHLC market-data normalization and date-range filtering
-- Multi-pattern candlestick scanning
-- Interactive candlestick charts with range presets, crosshair tooltips, and OHLC readouts
-- Chart annotations and a legend connecting detected patterns to their locations
+The application uses a separate frontend and backend architecture.
 
-Development is continuing across stock information, watchlist functionality, market reporting, and the architecture needed to support AI features.
+**Frontend**
+- React Native and Expo
+- TypeScript
+- Expo Router for navigation
+- TanStack Query for server-state management across research summary requests
+- Reusable UI and chart components
+- Responsive layouts for mobile and web
 
-## Pattern Scanner
-
-The Pattern Scanner lets users explore historical stock data within a selected date range and choose which candlestick patterns to detect.
-
-Market data is normalized into chronological candle records containing date, open, high, low, close, and volume values. Modular pattern-recognition functions evaluate these records, while chart annotations show where matches occur.
-
-This analysis layer provides a foundation for future AI features that explain detected patterns and answer questions about the selected data.
-
-## AI Development Direction
-
-Planned AI work includes:
-
-- Integrating an LLM through a backend service
-- Providing selected market data and scanner results as context
-- Connecting conversational responses to stock research workflows
-- Evaluating responses for accuracy, relevance, and clear communication of uncertainty
-
-These capabilities are part of the product roadmap and are not yet implemented.
+**Backend**
+- Node.js and Express
+- TypeScript
+- REST API endpoints
+- Separated routing, controller, and service layers
+- Request validation and error handling
+- Market-data processing and financial metric calculations
+- External API and LLM integrations
 
 ## Tech Stack
 
-- React Native
-- TypeScript / JavaScript
-- Expo
-- Expo Router
-- react-native-wagmi-charts
-- react-native-svg
-- Alpha Vantage market-data formats
-- Git / GitHub
+| Category | Technologies |
+|---|---|
+| Frontend | React Native, TypeScript, Expo |
+| Navigation | Expo Router |
+| Server State | TanStack Query |
+| Backend | Node.js, Express, TypeScript |
+| Data Visualization | react-native-wagmi-charts, react-native-svg |
+| Market Data | Alpha Vantage, Financial Modeling Prep, Twelve Data, Finnhub |
+| AI Integration | OpenRouter |
+| Version Control | Git, GitHub |
 
 ## Running the Project
 
-Install dependencies:
+### Frontend
+
+From the project root:
 
 ```bash
 npm install
-```
-
-Start the development server:
-
-```bash
 npx expo start
 ```
 
-Run the application using Expo Go, a compatible Android/iOS development environment, or the web. Configuration for market-data access depends on the current development setup.
+### Backend
+
+From a separate terminal:
+
+```bash
+cd server
+npm install
+npm run dev
+```
+
+External API credentials and environment configuration are required for market-data and AI-powered features.
 
 ## Roadmap
 
-- Expand stock details and watchlist management
-- Add persistent storage and backend services
-- Develop daily market reporting
-- Integrate LLM-powered analysis and conversational assistance
-- Add automated tests for pattern recognition and data processing
-- Refine chart interactions, accessibility, and responsive layouts
+- Expand backend market-data services
+- Complete technical pattern signals within the stock research dashboard
+- Develop dedicated news and market reporting features
+- Implement persistent watchlist storage
+- Introduce conversational AI research assistance
+- Expand automated testing and response validation
+- Improve caching and API request efficiency
+- Deploy the application and backend services
 
 ## About the Project
 
-Stock Buddy is an independent software engineering project exploring how cross-platform interfaces, market-data processing, technical analysis, and LLM-powered assistance can work together in a useful research experience.
+Stock Buddy is an independent software engineering project exploring cross-platform application development, backend architecture, financial data processing, technical analysis, and practical AI integration.
+
+The project emphasizes maintainable code, reusable components, separation of concerns, and iterative development.
+
+Stock Buddy is intended for educational and research purposes, not financial advice.
+
+## Application Preview
+
+
+### Watchlist
+
+Track stock prices, daily performance, trading volume,
+and seven-day price trends.
+
+![Watchlist](docs/screenshots/watchlist.png)
+
+### Stock Research Dashboard
+
+Explore company information and historical price data
+through interactive candlestick charts.
+
+![Stock Details](docs/screenshots/stock-detail.png)
+
+### Technical Pattern Scanner
+
+Configure date ranges and select candlestick patterns
+to detect within historical market data.
+
+![Scanner Settings](docs/screenshots/scanner-settings.png)
+
+Review detected patterns through chart annotations,
+match counts, and occurrence dates.
+
+![Pattern Results](docs/screenshots/pattern-results.png)
+
+### AI-Assisted Research
+
+Explore AI-generated news summaries and analyst
+recommendation distributions.
+
+![AI Research](docs/screenshots/ai-research.png)

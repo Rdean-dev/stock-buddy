@@ -39,9 +39,6 @@ export default function StockDetailScreen() {
     const [priceActionSummary, setPriceActionSummary] = useState<StockSummary | null>(null);
     const [priceSummaryLoading, setPriceSummaryLoading] = useState<boolean>(false);
     const [priceSummaryError, setPriceSummaryError] = useState<string>("");
-    const [newsSummary, setNewsSummary] = useState<StockSummary | null>(null);
-    const [newsSummaryLoading, setNewsSummaryLoading] = useState<boolean>(false);
-    const [newsSummaryError, setNewsSummaryError] = useState<string>("");
 
 
     useEffect(() => {
@@ -70,74 +67,27 @@ export default function StockDetailScreen() {
         };
     }, [ticker]);
     useEffect(() => {
-        if(USE_MOCK_DATA) return;
-        let ignore = false;
-        
-        setPriceActionSummary(null);
-        setPriceSummaryError("");
-        
-        
-        if (!ticker) {
-            return;
-        }
-        setPriceSummaryLoading(true)
-        const getData = async () => {
-            const priceSummary = await getPriceActionSummary(ticker);
-
-            if (ignore) return;
-
-            if (priceSummary === null) {
-                setPriceSummaryError("Unable to load price action summary.");
-            } else{
-                setPriceActionSummary(priceSummary);
-            }
-
-            setPriceSummaryLoading(false);
-        }
-
-        getData();
-        
-        return () => {
-            ignore = true;
-        };
-    }, [ticker]);
-    useEffect(() => {
-        if(USE_MOCK_DATA) return;
-        let ignore = false;
-        
-        setNewsSummary(null);
-        setNewsSummaryError("");
-        
-        
-        if (!ticker) {
-            return;
-        }
-        setNewsSummaryLoading(true)
-        const getData = async () => {
-            const newsSummary = await getRecentNewsSummary(ticker);
-
-            if (ignore) return;
-
-            if (newsSummary === null) {
-                setNewsSummaryError("Unable to load Recent News Summary.");
-            } else{
-                setNewsSummary(newsSummary);
-            }
-
-            setNewsSummaryLoading(false);
-        }
-
-        getData();
-        
-        return () => {
-            ignore = true;
-        };
-    }, [ticker]);
-
-    useEffect(() => {
         dateInterval(1)
 
     }, [selectedStockData])
+
+    const priceActionQuery = useQuery({
+        queryKey: ["price-action-summary", ticker],
+        queryFn: () => {
+            if (!ticker) throw new Error(" A ticker is required");
+            return getPriceActionSummary(ticker);
+        },
+        enabled: Boolean(ticker) && !USE_MOCK_DATA,
+    });
+
+    const newsSummaryQuery = useQuery({
+        queryKey: ["recent-news-summary", ticker],
+        queryFn: () => {
+            if (!ticker) throw new Error(" A ticker is required");
+            return getRecentNewsSummary(ticker);
+        },
+        enabled: Boolean(ticker) && !USE_MOCK_DATA,
+    });
 
     const recommendationsQuery = useQuery({
         queryKey: ["analyst-recommendations", ticker],
@@ -167,7 +117,7 @@ export default function StockDetailScreen() {
 
     const {formattedPrice, formattedChange, changePercentage, formattedPercentage, volume, companyName, description, exchange, exchangeFullName, symbol, image} = formatStockProfile(profileData)
     
-    const summary = newsSummary?.summary.split(";").map(bullet => bullet.trim()).filter(bullet => bullet.length > 0);
+    const summary = newsSummaryQuery.data?.summary.split(";").map(bullet => bullet.trim()).filter(bullet => bullet.length > 0);
 
     const latestRecommends = USE_MOCK_DATA ? mockRecommendation : recommendationsQuery.data?.[0];
 
@@ -215,9 +165,10 @@ export default function StockDetailScreen() {
                 </View>
                 <View style={styles.section}>
                     <Text style={styles.sectionTitle}>Price Action Summary</Text>
-                    {priceSummaryLoading ? (<Text>Loading Price Action Summary...</Text>) : 
-                        priceSummaryError ? (<Text>{priceSummaryError}</Text>) : 
-                        (<Text style={{fontSize: 14, color: theme.colors.labelColor, lineHeight: 22}}>{priceActionSummary?.summary}</Text>)}
+                    {priceActionQuery.isLoading ? (<View style={{flexDirection: 'row'}}><ActivityIndicator/><Text>Loading Price Action Summary...</Text></View>) : 
+                        priceActionQuery.isError ? (<Text>Unable to load price action summary.</Text>) : 
+                        priceActionQuery.data?.summary ? (<Text style={{fontSize: 14, color: theme.colors.labelColor, lineHeight: 22}}>{priceActionQuery.data.summary}</Text>) : 
+                        (<Text>No Price Action Summary Available</Text>)}
                 </View>
                 <View style={[styles.rowContainer, {flexDirection: isMobile ? 'column' : 'row',}]}>
                     <View style={styles.halfSection}>
@@ -233,11 +184,11 @@ export default function StockDetailScreen() {
                 </View>
                 <View style={styles.section}>
                     <Text style={styles.sectionTitle}>Recent News Summary</Text>
-                    {newsSummaryLoading ? (<Text>Loading Recent News Summary...</Text>) : 
-                        newsSummaryError ? (<Text>{newsSummaryError}</Text>) : 
-                        (<><Text style={{fontSize: 14, color: theme.colors.labelColor, lineHeight: 22}}>{summary?.[0]}</Text>
+                    {newsSummaryQuery.isLoading ? (<View style={{flexDirection: 'row'}}><ActivityIndicator/><Text>Loading Recent News Summary...</Text></View>) : 
+                        newsSummaryQuery.isError ? (<Text>Unable to load recent news summary.</Text>) : 
+                        summary ? (<><Text style={{fontSize: 14, color: theme.colors.labelColor, lineHeight: 22}}>{summary?.[0] + "\n\n"}</Text>
                             <View>{summary?.slice(1).map((bullet, index) => (<Text key={index}>• {bullet}</Text>))}</View>
-                        </>)}
+                        </>): (<Text>No recent news available.</Text>)}
                 </View>
             </ScrollView>
         </>

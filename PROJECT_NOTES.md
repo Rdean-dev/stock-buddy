@@ -1,7 +1,7 @@
 # Stock Buddy — Project Notes
 
-Last updated: November 19, 2026
-Stage: Working frontend and first end-to-end AI backend feature; completing core research features and moving data responsibilities to the backend.
+Last updated: December 8, 2026
+Stage: Working frontend, AI summary backend, news and analyst integrations; migrating server state to TanStack Query.
 
 ## Product direction
 
@@ -17,15 +17,15 @@ AI is an implementation choice for features that benefit from synthesis, not a r
 |---|---|---|
 | Watchlist | User verified live-data use; desktop and mobile table refinements completed | Preserve working behavior; add persistence and consistent request states as needed |
 | Stock Detail | Shared navigation, profile header, chart, company description, and research cards render | Fill remaining cards with useful data and handle unavailable sections explicitly |
-| Price Action Summary | Express → market data/metrics → OpenRouter → Expo card works; browser screenshot confirms display | Validate edge cases, completed-session selection, and failure paths |
+| Price Action Summary | Previously verified end-to-end; latest screenshot shows no summary available | Validate edge cases, completed-session selection, and failure paths |
 | Pattern Scanner | Existing client-side detection and chart annotations; shared chart extracted | Regression-check behavior, then migrate detection to backend |
 | Backend | Express + TypeScript server and summary endpoint running locally | Introduce reusable market-data endpoints and caching |
-| News / analyst sentiment / report | Planned research features; placeholder cards are not completed integrations | Select feasible data sources and deliver one feature at a time |
+| News / analyst sentiment / report | News summary and analyst distribution render; daily report remains planned | Validate AI output, improve labels and add source links |
 | Deployment / database | Not yet implemented | Deploy after local flow is stable; persist watchlists when ready |
 
 ## Working architecture
 
-Frontend: Expo UI, navigation, rendering, chart interaction, selected date ranges, and request display states.
+Frontend: Expo UI, navigation, rendering, chart interaction, selected date ranges, and TanStack Query for research summary server state. Historical data and company profile still use a manual effect.
 
 Backend: Express routes/controllers, provider calls and secrets, data validation/normalization, price calculations, AI requests, and eventually caching, pattern detection, and persistence.
 
@@ -107,11 +107,17 @@ Latest screenshot shows AAPL summary dated November 18 while chart dates remain 
 
 ## Request state decisions
 
-Stock Detail uses separate summary data, loading boolean, and error string. This distinguishes no request, pending, success, and failure; null data alone cannot explain all of them.
+Price action, recent news and analyst recommendations now use TanStack Query. Each query has a feature-specific key containing the ticker, a service function, and an enabled condition requiring a ticker and non-mock mode. The UI uses query data, isLoading and isError. Local date ranges and selected interval remain useState values.
 
-On a new request: clear old data/error and set loading. On success: store data and clear loading. On failure: set error and clear loading. Cleanup ignore flag must be checked after await before state updates to prevent older results overwriting a different ticker's summary.
+The old manual summary state is superseded. Remove any remaining unused declarations and imports. Review service functions: returning null on failure does not trigger isError; throw or reject for genuine failures, and distinguish legitimate empty results. Historical stock data and company profile still share a sequential useEffect with an ignore flag; migrate them to independent queries next.
 
-Three useState calls were chosen for readability, not as a universal rule. A combined discriminated-union status is a later option if transitions become difficult to maintain. Apply the same reasoning to other independent requests: identify what the UI must distinguish, then model it clearly.
+Review staleTime, retries and refetch behavior to avoid unnecessary provider and LLM requests. Frontend caching does not replace backend caching.
+
+## Recent news and analyst sentiment
+
+Recent news uses Finnhub company news and OpenRouter summarization. The service uses a default seven-day window and prepares article headlines and summaries. The UI splits semicolon-delimited output into an overview and bullets. The latest screenshot confirms rendered output but shows ten bullets instead of the intended maximum of three. Validate output structure and length; add source links and timestamps and distinguish reported claims from generated synthesis.
+
+Analyst recommendations are displayed as a proportional distribution of strong buy, buy, hold, sell and strong sell counts. Latest screenshot confirms the bar renders; small segments truncate labels and text contrast needs improvement. Technical Pattern Signals and the overarching AI Research Summary remain placeholders.
 
 ## Existing UI and chart decisions
 
@@ -130,7 +136,7 @@ Three useState calls were chosen for readability, not as a universal rule. A com
 
 ### 1. Finish the summary milestone
 
-Confirm current frontend effect and backend response guards, test failure/loading behavior, add completed-session selection, and remove temporary debug logging. Retain AI for now. Keep chart mock data intentional until its source is switched. Commit this working milestone.
+Verify migrated queries and backend response guards, investigate unavailable price summary, test failure/loading behavior, add completed-session selection, and remove temporary debug logging. Retain AI for now. Keep chart mock data intentional until its source is switched. Commit this working milestone.
 
 ### 2. Establish backend market-data access
 
@@ -144,7 +150,7 @@ Reuse existing detection logic as pure functions over validated candles. Add a s
 
 ### 4. Complete useful research content
 
-Implement Recent News with source links and timestamps first; add summarization only if it adds value. Implement Analyst Sentiment only after confirming an accessible data source and clearly separating consensus from app-generated interpretation. Keep broader AI research and Daily Report scoped to available data and useful user questions; placeholders are not commitments to invent content.
+Recent News Summary and Analyst Sentiment are implemented. Add source links and timestamps, validate summary length and accuracy, and improve analyst chart labels and contrast. Clearly separate analyst consensus from app-generated interpretation. Keep broader AI research and Daily Report scoped to available data and useful user questions; placeholders are not commitments to invent content.
 
 ### 5. Add persistence
 
@@ -156,9 +162,17 @@ Compare current cloud free tiers, then deploy the Express backend with configure
 
 ## Next-session starting point
 
-Do not restart the tutorial or redesign the working page. Review current code, close the summary correctness/response-validation gaps, then begin the reusable backend historical-data endpoint. The next substantial architecture milestone is sharing market data between chart, summary, and scanner without repeated provider calls.
+Do not restart the tutorial or redesign the working page.
 
-Suggested milestone commit: `Integrate AI price action summaries into stock details`.
+1. Verify the three migrated queries, investigate the unavailable price summary, and remove redundant state/imports.
+2. Review service error propagation and migrate historical stock data and company profile to independent queries.
+3. Configure query freshness and retries according to provider quotas.
+4. Validate news summary output and polish analyst labels.
+5. Continue reusable backend market-data access and Technical Pattern Signals.
+
+Documentation: README updated to reflect implemented backend and AI features; application screenshots selected. Confirm screenshot paths and distinguish development/mock data from live data. Pattern Scanner heading typo corrected in latest screenshots.
+
+Suggested milestone commit: `refactor: migrate stock summary requests to TanStack Query`.
 
 ## Collaboration and engineering learning
 
