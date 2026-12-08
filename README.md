@@ -148,3 +148,14 @@ Explore AI-generated news summaries and analyst
 recommendation distributions.
 
 ![AI Research](docs/screenshots/ai-research.png)
+
+### Mobile Experience
+
+Stock Buddy supports mobile and web platforms through
+a shared React Native and Expo codebase, with layouts
+adapted to different screen sizes.
+
+<img src="docs/screenshots/mobile-watchlist.png"
+     alt="Stock Buddy Mobile Watchlist"
+     width="300" />
+
