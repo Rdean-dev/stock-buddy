@@ -36,9 +36,7 @@ export default function StockDetailScreen() {
     const [selectedStockData, setSelectedStockData] = useState<AlphaVantageDailyResponse | null>(null);
     const [selectedInterval, setSelectedInterval] = useState<number | null>(null);
     const [profileData, setProfileData] = useState<StockProfile | null>(null);
-    const [priceActionSummary, setPriceActionSummary] = useState<StockSummary | null>(null);
-    const [priceSummaryLoading, setPriceSummaryLoading] = useState<boolean>(false);
-    const [priceSummaryError, setPriceSummaryError] = useState<string>("");
+
 
 
     useEffect(() => {
