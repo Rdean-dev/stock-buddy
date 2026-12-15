@@ -1,6 +1,6 @@
 # Stock Buddy — Project Notes
 
-Last updated: December 8, 2026
+Last updated: December 15, 2026
 Stage: Working frontend, AI summary backend, news and analyst integrations; migrating server state to TanStack Query.
 
 ## Product direction
@@ -170,12 +170,62 @@ Do not restart the tutorial or redesign the working page.
 4. Validate news summary output and polish analyst labels.
 5. Continue reusable backend market-data access and Technical Pattern Signals.
 
-Documentation: README updated to reflect implemented backend and AI features; application screenshots selected. Confirm screenshot paths and distinguish development/mock data from live data. Pattern Scanner heading typo corrected in latest screenshots.
 
-Suggested milestone commit: `refactor: migrate stock summary requests to TanStack Query`.
+## Planned Feature: Technical Analysis
 
-## Collaboration and engineering learning
+### Objective
+Expand Stock Buddy's stock research capabilities with locally calculated technical indicators that support both the stock detail page and the future conversational AI assistant.
 
-User writes the code and wants ownership of decisions. Provide targeted examples when asked; avoid full implementations by default. Explain corrections in terms of assumption, possible failure, and chosen response. Review the working path, boundaries, and meaningful edge cases rather than adding guard clauses everywhere.
+### Selected Indicators
+- SMA 20 — short-term trend.
+- SMA 50 — medium-term trend.
+- SMA 200 — long-term trend.
+- RSI (14) — momentum and overbought/oversold conditions.
+- MACD (12, 26, 9) — trend momentum.
+- ATR (14) — absolute and percentage-based volatility.
+- Relative Volume (20) — trading activity compared with historical averages.
 
-Keep plans forward-looking and practical. Distinguish implemented behavior from planned work, but do not turn notes into a word-for-word transcript or repeatedly qualify routine progress. Read current files before changes; these notes are a handoff, not an authoritative code snapshot.
+### Architecture Decisions
+- Calculate technical indicators locally within the Express backend rather than consuming additional API credits.
+- Evaluate established technical indicator libraries before implementing calculations.
+- Maintain indicator calculations independently of the user's selected chart date range.
+- Share calculated indicators between the stock detail page and conversational AI assistant.
+- Use deterministic calculations rather than AI-generated indicator values.
+- Handle insufficient historical data gracefully.
+
+### Historical Data Requirements
+- Target 300–500 daily candles per stock.
+- Investigate Twelve Data as a replacement for Alpha Vantage's historical data service.
+- Verify free-tier access, historical coverage, data consistency and rate limits before migrating.
+- Introduce backend caching to minimize redundant external requests.
+
+### Technical Analysis UI
+- Overall technical outlook.
+- Moving average comparisons.
+- Momentum indicators.
+- Volatility metrics.
+- Relative volume.
+- Expandable indicator details.
+
+Avoid classifying every indicator as bullish or bearish. Volatility and volume provide context rather than independent directional signals.
+
+### Future Enhancements
+- Support and resistance detection.
+- Optional chart indicator overlays.
+- Additional indicators where they provide distinct analytical value.
+- AI tool calling for technical analysis.
+- Multi-stock technical comparisons.
+
+### Pending Decisions
+- Historical market data provider.
+- Technical indicator calculation library.
+- Technical outlook classification methodology.
+- Backend caching strategy.
+
+### Development Priorities
+1. Finish the Analyst Sentiment card.
+2. Complete and review the existing stock detail screen.
+3. Establish the conversational AI assistant foundation.
+4. Resolve historical data limitations.
+5. Implement the technical indicator service and Technical Analysis UI.
+6. Connect stock research services to the AI assistant.
