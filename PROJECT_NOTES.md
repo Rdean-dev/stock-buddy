@@ -515,3 +515,27 @@ Current phase.
 **Resume with Technical Pattern Signals.**
 
 1. Run
+Before you stop — December 16, 2026
+Completed
+- Defined Twelve Data time-series response types.
+- Updated the historical data request to use Twelve Data.
+- Established a default output size of 500 candles with an optional override.
+- Corrected the API URL and return type.
+- Began refactoring frontend and backend normalization utilities.
+Current state
+- Historical data migration is incomplete.
+- TypeScript errors remain unresolved.
+- The backend stock data service exists, but there is no confirmed standalone historical data endpoint.
+- Technical indicator calculations have not been implemented.
+Next session
+1. Resolve the remaining TypeScript errors.
+2. Verify historical data retrieval and normalization.
+3. Check affected consumers for compatibility with the new data structure.
+4. Establish the historical data endpoint and connect the frontend service to it.
+5. Verify existing functionality before implementing technical indicators.
+Architecture decisions
+- Avoid duplicate external API requests for historical data.
+- Normalize provider-specific data into a standardized candle structure.
+- Preserve newest-first ordering in the backend for now.
+- Implement technical indicators as pure calculation functions.
+- Keep financial calculations separate from UI rendering.

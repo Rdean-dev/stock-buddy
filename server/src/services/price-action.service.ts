@@ -15,7 +15,7 @@ export async function getSummary(symbol: string): Promise<Summary>{
         throw new Error("Historical stock data is unavailable");
     }
 
-    const normalizedData = normalizeCandleData(stockData, 2)
+    const normalizedData = normalizeCandleData(stockData)
 
     const latestSession = normalizedData[0];
     const previousSession = normalizedData[1];

@@ -24,8 +24,23 @@ export type AlphaVantageDailyEntry = {
     '5. volume': string,
 };
 
+export type TwelveDataTSEntry = {
+    'datetime': string,
+    'open': string,
+    'high': string,
+    'low': string,
+    'close': string,
+    'volume': string,
+
+};
+
+
 export type AlphaVantageDailyResponse = {
     'Time Series (Daily)' : Record<string, AlphaVantageDailyEntry>
+};
+
+export type TwelveDataTSResponse = {
+    'values' : TwelveDataTSEntry[]
 };
 
 export type Candle = {
