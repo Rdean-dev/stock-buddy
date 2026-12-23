@@ -4,37 +4,65 @@ type indicatorType = {
 
     name: string;
     value: number | null;
+    history?: number[] | null;
+}
+const getSMA = (period:number, arrayOfClosingPrices: number[]) => {
+    if (arrayOfClosingPrices.length < period){
+        console.log("Not enough candles to calculate SMA");
+        return {name: "SMA " + period, value:null};
+    }
+    const values = arrayOfClosingPrices.slice(0, period);
+    const sumOfValues  = values.reduce((totalSum, num) => totalSum + num, 0);
+    const movingAverage = sumOfValues / period;
+    return {name: "SMA " + period, value:movingAverage};
 }
 
-function calculateSMA(arrayOfClosingPrices:number[]) {
+const calculateSD = (arrayOfClosingPrices: number[], period: number = 20, ) => {
+    if (arrayOfClosingPrices.length < period){
+        console.log("Not enough candles to calculate Standard Deviation");
+        return {name: "SD " + period, value:null};
+    }
     
-    
-    const sma = (period:number) => {
-        if (arrayOfClosingPrices.length < period){
-            console.log("Not enough candles to calculate SMA");
-            return {name: "SMA " + period, value:null};
-        }
-        const values = arrayOfClosingPrices.slice(0, period);
-        const sumOfValues  = values.reduce((totalSum, num) => totalSum + num, 0);
-        const movingAverage = sumOfValues / period;
-        return {name: "SMA " + period, value:movingAverage};
+    const priceArray = arrayOfClosingPrices.slice(0, period);
+    const sumOfValues = priceArray.reduce((total, num) => total + num, 0);
+    const mean = sumOfValues / period;
+    let deviationSquaredSum = 0
+
+    for(let x = 0; x < priceArray.length; x++){
+        const deviation = priceArray[x] - mean;
+        const deviationSquared = deviation * deviation;
+        deviationSquaredSum += deviationSquared;
     }
 
-    return [sma(20), sma(50), sma(200)]
+    const variance = deviationSquaredSum / period;
+    const finalSD = Math.sqrt(variance)
+
+    return {name: "SD " + period, value: finalSD};
 }
 
-function calculateRSI(arrayOfClosingPrices:number[]) {
+
+
+function calculateSMA(arrayOfClosingPrices:number[]) : indicatorType[]{
+    
+
+    return [getSMA(20, arrayOfClosingPrices), getSMA(50, arrayOfClosingPrices), getSMA(200, arrayOfClosingPrices)]
+}
+
+function calculateRSI(arrayOfClosingPrices:number[]) : indicatorType{
+    let rsi = 0;
     if (arrayOfClosingPrices.length < 15){
         console.log("Not enough candles to calculate RSI");
         return {name: "RSI", value:null};
     }
-    const latest15Prices = arrayOfClosingPrices.slice(0, 15).toReversed();
+    const chronologicalPrices = arrayOfClosingPrices.toReversed();
+    const initial15Prices = chronologicalPrices.slice(0, 15);
+    const remainingPrices = chronologicalPrices.slice(14);
     const gainsArray = [];
     const lossesArray = [];
-    for (let i = 0; i < latest15Prices.length - 1; i++){
-        const currentclose = latest15Prices[i];
-        const previousClose = latest15Prices[i + 1]
-        const difference = previousClose - currentclose
+    for (let i = 0; i < initial15Prices.length - 1; i++){
+        const currentclose = initial15Prices[i];
+        const nextClose = initial15Prices[i + 1]
+        const difference = nextClose - currentclose
 
         if (difference > 0) {
             gainsArray.push(difference);
@@ -45,13 +73,122 @@ function calculateRSI(arrayOfClosingPrices:number[]) {
         }
 
     }
-    const averageGains = gainsArray.reduce((total, num) => total + num, 0) / 14;
-    const averageLosses = lossesArray.reduce((total, num) => total + num, 0) / 14;
+    let averageGains = gainsArray.reduce((total, num) => total + num, 0) / 14;
+    let averageLosses = lossesArray.reduce((total, num) => total + num, 0) / 14;
+
+    for (let i = 0; i < remainingPrices.length - 1; i++){
+        const currentclose = remainingPrices[i];
+        const nextClose = remainingPrices[i + 1]
+        const difference = nextClose - currentclose
+        let gain = 0
+        let loss = 0
+        if (difference > 0) {
+            gain = difference
+            loss = 0
+        }else{
+            gain = 0
+            loss = Math.abs(difference)
+        }
+
+        averageGains = (averageGains * 13 + gain) / 14
+        averageLosses = (averageLosses * 13 + loss) / 14
+    }
+    if (averageLosses === 0){
+        if(averageGains > 0){
+            rsi = 100
+        }else if (averageGains === 0){
+            rsi = 50
+        }
+    }else{
+        const relativeStrength = averageGains / averageLosses;
+
+        rsi = 100 - (100 / (1 + relativeStrength))
+    }
+    
+    return {name: "RSI", value: rsi};
+
 }
+
+export function calculateEMA(arrayOfClosingPrices: number[], period: number) {
+    if (arrayOfClosingPrices.length < period){
+        console.log("Not enough candles to calculate EMA");
+        return {name: "EMA", value:null, history: null};
+    }
+    const emaArray = [];
+    
+    const multiplier = (2 / (period + 1));
+    const chronologicalPrices = arrayOfClosingPrices.toReversed();
+    const remainingPrices = chronologicalPrices.slice(period);
+    
+    let ema = getSMA(period, chronologicalPrices)?.value;
+    
+    if (ema === null) {
+        return { name: "EMA", value: null, history: null};
+    }
+    emaArray.push(ema);
+    for(let i = 0; i < remainingPrices.length; i++){
+        ema = (remainingPrices[i] * multiplier) + (ema * (1 - multiplier))
+        emaArray.push(ema);
+    }
+
+    return {name: "EMA", value: ema, history: emaArray}
+
+
+
+}
+function calculateMACD(arrayOfClosingPrices: number[]): indicatorType[]{
+    const ema12 = calculateEMA(arrayOfClosingPrices, 12).history?.slice(14);
+    const ema26 = calculateEMA(arrayOfClosingPrices, 26).history
+    if (ema12 == null || ema26 == null){
+        return [{name: "MACD", value: null}]
+    }
+
+    let macdLine = 0;
+    const macdLineHistory = []
+
+    for(let i = 0; i < ema26.length; i++){
+        macdLine = ema12[i] - ema26[i]
+        macdLineHistory.push(macdLine)
+    }
+
+    const signalLine = calculateEMA(macdLineHistory.toReversed(), 9);
+    
+    const macdLineArray = macdLineHistory?.slice(8);
+    let histogram = 0;
+    const histogramHistory = [];
+    if (signalLine.history == null || signalLine.value == null){
+        return [{name: "MACD", value: null}];
+    }
+
+    for(let i = 0; i < macdLineArray.length; i++){
+        histogram = macdLineArray[i] - signalLine.history[i]
+        histogramHistory.push(histogram)
+    }
+    
+
+    return [ {name: "MACD", value: macdLine, history: macdLineHistory}, {name: "Signal Line", value: signalLine.value, history: signalLine.history}, {name: "MACD Histogram", value: histogram, history: histogramHistory} ]
+}
+
+function calculateBB(arrayOfClosingPrices: number[]){
+    const middle = getSMA(20, arrayOfClosingPrices).value;
+    const standardDeviation = calculateSD(arrayOfClosingPrices).value;
+
+    if (standardDeviation == null || middle == null){
+        return [ {name: "BB Upper", value: null}, {name: "BB Middle", value: null}, {name: "BB Lower", value: null} ]
+    }
+    const upper = middle + (2 * standardDeviation);
+    const lower = middle - (2 * standardDeviation);
+
+    return [ {name: "BB Upper", value: upper}, {name: "BB Middle", value: middle}, {name: "BB Lower", value: lower} ]
+
+
+}
+
 export default function getTechnicalIndicators(stockData: Candle[]) {
     const closingPrices = stockData.map((candle) => candle.close);
 
-    calculateSMA(closingPrices);
+    return [...calculateSMA(closingPrices), calculateRSI(closingPrices), ...calculateMACD(closingPrices), ...calculateBB(closingPrices)];
+    
 
     
 }
