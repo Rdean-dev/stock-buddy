@@ -109,7 +109,7 @@ function calculateRSI(arrayOfClosingPrices:number[]) : indicatorType{
 
 }
 
-export function calculateEMA(arrayOfClosingPrices: number[], period: number) {
+function calculateEMA(arrayOfClosingPrices: number[], period: number) {
     if (arrayOfClosingPrices.length < period){
         console.log("Not enough candles to calculate EMA");
         return {name: "EMA", value:null, history: null};
@@ -184,11 +184,72 @@ function calculateBB(arrayOfClosingPrices: number[]){
 
 }
 
+function calculateATR(arrayOfCandles: Candle[], period: number = 14,){
+    
+    if (arrayOfCandles.length < period + 1){
+        return {name: "ATR " + period, value: null};
+    }
+    const initialCandles = arrayOfCandles.toReversed().slice(0, period + 1)
+    let firstATRsSum = 0
+    const atrHistory = []
+    for(let x = 1; x < initialCandles.length; x++){
+        const range = initialCandles[x].high - initialCandles[x].low
+        const previousClose = initialCandles[x-1].close
+        const range2 = Math.abs(initialCandles[x].high - previousClose)
+        const range3 = Math.abs(initialCandles[x].low - previousClose)
+        const trueRange = Math.max(range, range2, range3)
+        firstATRsSum += trueRange
+    }
+
+    const firstATR = firstATRsSum / period
+    atrHistory.push(firstATR)
+
+    let atr = firstATR
+
+    const newCandlesArray = arrayOfCandles.toReversed().slice(period)
+    for(let x = 1; x < newCandlesArray.length; x++){
+        const range = newCandlesArray[x].high - newCandlesArray[x].low
+        const previousClose = newCandlesArray[x-1].close
+        const range2 = Math.abs(newCandlesArray[x].high - previousClose)
+        const range3 = Math.abs(newCandlesArray[x].low - previousClose)
+        const trueRange = Math.max(range, range2, range3)
+        atr = ((atr * (period - 1)) + trueRange) / period
+        atrHistory.push(atr)
+    }
+
+    return {name: "ATR " + period, value: atr, history: atrHistory}
+
+
+}
+function calculateRV(arrayOfCandles: Candle[], period: number = 20,){
+
+    if (arrayOfCandles.length < period + 1){
+        return {name: "RV " + period, value: null};
+    }
+    
+    const initialCandles = arrayOfCandles.slice(1, period + 1).toReversed()
+    const sumOfVolumes = initialCandles.reduce((total, candle) => total + candle.volume, 0)
+
+    const averageVolume = sumOfVolumes / period
+
+    if (averageVolume === 0){
+        return {name: "RV " + period, value: null}
+    }
+
+    const rvol = arrayOfCandles[0].volume / averageVolume
+
+
+
+    return {name: "RV " + period, value: rvol}
+
+
+}
+
+
 export default function getTechnicalIndicators(stockData: Candle[]) {
     const closingPrices = stockData.map((candle) => candle.close);
 
-    return [...calculateSMA(closingPrices), calculateRSI(closingPrices), ...calculateMACD(closingPrices), ...calculateBB(closingPrices)];
-    
-
+    return [...calculateSMA(closingPrices), calculateRSI(closingPrices), ...calculateMACD(closingPrices), ...calculateBB(closingPrices), calculateATR(stockData), calculateRV(stockData)];
     
 }
+
