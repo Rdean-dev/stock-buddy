@@ -1,18 +1,18 @@
-import React, { useState, useEffect} from "react";
-import { Pressable, useWindowDimensions, ScrollView, StyleSheet, Text, View } from 'react-native';
-import DateRangePicker from "../components/DateRangePicker";
-import StockSearchbar from "../components/StockSearchbar";
-import PatternCard from '../components/PatternCard';
-import { formatDateAsISODate as formatDate, formatDisplayDate } from "../utils/formatDate";
-import scanPatterns from '../utils/patternScanner';
+import type { PatternName, TwelveDataTSEntry, WatchlistStock } from "@/types/stock";
+import React, { useEffect, useState } from "react";
+import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { MultiSelect } from 'react-native-element-dropdown';
+import DateRangePicker from "../components/DateRangePicker";
+import Marker from "../components/Marker";
+import PatternCard from '../components/PatternCard';
 import PatternStockChart from '../components/PatternStockChart';
-import { getStockData } from "../services/stockService";
+import StockSearchbar from "../components/StockSearchbar";
 import { Breakpoints } from '../constants/breakpoints';
-import  Marker  from "../components/Marker";
 import { patternAnnotationVisuals } from "../constants/patternAnnotationVisuals";
 import { theme } from "../constants/theme";
-import type {AlphaVantageDailyResponse, WatchlistStock, PatternName} from "@/types/stock";
+import { getStockData } from "../services/stockService";
+import { formatDateAsISODate as formatDate, formatDisplayDate } from "../utils/formatDate";
+import scanPatterns from '../utils/patternScanner';
 
 type DropdownOption = {
     label: string,
@@ -54,7 +54,7 @@ export default function PatternScannerScreen() {
     const [selectedPatterns, setSelectedPatterns] = useState<PatternName[]>([]);
     //const [patternData, setPatternData] = useState([]);
     const [selectedStock, setSelectedStock] = useState<WatchlistStock | null>(null);
-    const [selectedStockData, setSelectedStockData] = useState<AlphaVantageDailyResponse | null>(null);
+    const [selectedStockData, setSelectedStockData] = useState<TwelveDataTSEntry[] | null>(null);
     const [selectedInterval, setSelectedInterval] = useState<number | null>(null);
     const [hasScanned, setHasScanned] = useState(false);
 

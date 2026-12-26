@@ -1,10 +1,10 @@
-import type { AlphaVantageDailyResponse } from '../types/stock'
-import normalizeLineChartData from '../utils/normalizeLineChartData';
-import { theme } from "../constants/theme";
 import { useId } from "react";
+import { theme } from "../constants/theme";
+import type { TwelveDataTSEntry } from '../types/stock';
+import normalizeLineChartData from '../utils/normalizeLineChartData';
 
 type SparklineProps = {
-    historicalData: AlphaVantageDailyResponse;
+    historicalData: TwelveDataTSEntry[];
 }
 
 export default function Sparkline({ historicalData }: SparklineProps) {

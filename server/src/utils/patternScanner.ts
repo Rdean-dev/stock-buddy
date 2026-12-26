@@ -1,6 +1,6 @@
-import { isDoji, isHammer, isMorningStar, isEveningStar, isBearishEngulfing, isBullishEngulfing, isShootingStar, isHangingMan, isBullishHarami, isBearishHarami, isPiercingLine, isDarkCloudCover, isThreeWhiteSoldiers, isThreeBlackCrows, isInvertedHammer } from './patternCalculations.js';
-import  normalizeCandleData  from "./normalizeCandleData.js";
-import type {PatternName, AlphaVantageDailyResponse, Candle} from '../types/stock.js';
+import type { Candle, PatternName, TwelveDataTSEntry } from '../types/stock.js';
+import normalizeCandleData from "./normalizeCandleData.js";
+import { isBearishEngulfing, isBearishHarami, isBullishEngulfing, isBullishHarami, isDarkCloudCover, isDoji, isEveningStar, isHammer, isHangingMan, isInvertedHammer, isMorningStar, isPiercingLine, isShootingStar, isThreeBlackCrows, isThreeWhiteSoldiers } from './patternCalculations.js';
 
 type PatternDetector = 
     | {
@@ -16,7 +16,7 @@ type PatternDetector =
         detector: (firstCandle: Candle, secondCandle: Candle, thirdCandle: Candle) => boolean;
     }
 
-export default function scanPatterns (startDate: string, endDate:string, selectedPatterns: PatternName[], stockData: AlphaVantageDailyResponse) {
+export default function scanPatterns (startDate: string, endDate:string, selectedPatterns: PatternName[], stockData: TwelveDataTSEntry[]) {
     
     const filteredArrayOfCandlestickObjects = normalizeCandleData(stockData)
         .filter(({ date }) => date >= startDate && date <= endDate)

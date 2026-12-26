@@ -1,12 +1,12 @@
-import {useCandlestickChart} from 'react-native-wagmi-charts';
-import normalizeCandleData from '../utils/normalizeCandleData';
-import { formatDateAsISODate} from '../utils/formatDate';
-import { StyleSheet, View, Text,} from 'react-native';
-import  Marker  from "./Marker";
+import { StyleSheet, Text, View, } from 'react-native';
+import { useCandlestickChart } from 'react-native-wagmi-charts';
+import StockChart from "../components/StockChart";
 import { patternAnnotationVisuals } from "../constants/patternAnnotationVisuals";
 import { theme } from "../constants/theme";
-import type { PatternName, Candle, AlphaVantageDailyResponse, WatchlistStock } from "../types/stock";
-import StockChart from "../components/StockChart";
+import type { Candle, PatternName, TwelveDataTSEntry, WatchlistStock } from "../types/stock";
+import { formatDateAsISODate } from '../utils/formatDate';
+import normalizeCandleData from '../utils/normalizeCandleData';
+import Marker from "./Marker";
 
 type PatternMatch = {
     date: string;
@@ -24,7 +24,7 @@ type PatternLegendProps = {
 type StockChartProps = {
     startDate: Date;
     endDate: Date;
-    stockData: AlphaVantageDailyResponse;
+    stockData: TwelveDataTSEntry[];
     patternResults: Partial<Record<PatternName, Candle[]>>;
     dateInterval: (months: number) => void;
     selectedStock: WatchlistStock;
@@ -97,7 +97,7 @@ function PatternLegend({selectedPatterns}: PatternLegendProps) {
 
 export default function PatternStockChart({startDate, endDate, stockData, patternResults, dateInterval,selectedStock, selectedPatterns}: StockChartProps) {
     
-    if (!stockData?.["Time Series (Daily)"] || !startDate || !endDate) {
+    if (!stockData || !startDate || !endDate) {
         return null;
     }
 

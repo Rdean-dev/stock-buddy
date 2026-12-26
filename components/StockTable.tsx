@@ -1,17 +1,17 @@
-import { DataTable, IconButton, MD3Colors, Card } from 'react-native-paper';
-import { theme } from "../constants/theme";
-import {StyleSheet, View, Text, Image, useWindowDimensions} from 'react-native';
-import { Breakpoints } from '../constants/breakpoints';
 import { useState } from "react";
-import type { WatchlistStock, StockProfile, AlphaVantageDailyResponse } from '../types/stock';
-import Sparkline  from "../components/Sparkline";
-import  formatStockProfile  from "../utils/formatStockProfile";
+import { Image, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Card, DataTable, IconButton, MD3Colors } from 'react-native-paper';
+import Sparkline from "../components/Sparkline";
+import { Breakpoints } from '../constants/breakpoints';
+import { theme } from "../constants/theme";
+import type { StockProfile, TwelveDataTSEntry, WatchlistStock } from '../types/stock';
+import formatStockProfile from "../utils/formatStockProfile";
 
 type StockTableProps = {
     watchlistArray: WatchlistStock[];
     removeStock: (item: WatchlistStock) => void;
     profileData: Partial<Record<string, StockProfile>>;
-    historicalData: Partial<Record<string, AlphaVantageDailyResponse>>;
+    historicalData: Partial<Record<string, TwelveDataTSEntry[]>>;
 };
 
 type Columns = | 'company' | 'price' | 'today' | 'volume' | null;

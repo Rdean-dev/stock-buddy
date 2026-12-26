@@ -1,14 +1,12 @@
-import {View, Text, Pressable} from 'react-native';
+import type { WatchlistStock } from "@/types/stock";
 import { FontAwesome } from '@react-native-vector-icons/fontawesome';
 import { Ionicons } from '@react-native-vector-icons/ionicons';
-import StockSearchBar from "../StockSearchbar";
-import { router, Link } from "expo-router";
-import { Breakpoints } from '../../constants/breakpoints';
-import { StyleSheet, useWindowDimensions } from "react-native";
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { theme } from "../../constants/theme";
 import { BottomTabHeaderProps } from '@react-navigation/bottom-tabs';
-import type {AlphaVantageDailyResponse, WatchlistStock, PatternName} from "@/types/stock";
+import { Link, router } from "expo-router";
+import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Breakpoints } from '../../constants/breakpoints';
+import StockSearchBar from "../StockSearchbar";
 
 function navigationToStock(stock: WatchlistStock) {
 

@@ -4,17 +4,18 @@ type indicatorType = {
 
     name: string;
     value: number | null;
+    category: string;
     history?: number[] | null;
 }
 const getSMA = (period:number, arrayOfClosingPrices: number[]) => {
     if (arrayOfClosingPrices.length < period){
         console.log("Not enough candles to calculate SMA");
-        return {name: "SMA " + period, value:null};
+        return {name: "SMA " + period, value:null,  category: "Moving Averages" };
     }
     const values = arrayOfClosingPrices.slice(0, period);
     const sumOfValues  = values.reduce((totalSum, num) => totalSum + num, 0);
     const movingAverage = sumOfValues / period;
-    return {name: "SMA " + period, value:movingAverage};
+    return {name: "SMA " + period, value:movingAverage, category: "Moving Averages"};
 }
 
 const calculateSD = (arrayOfClosingPrices: number[], period: number = 20, ) => {
@@ -52,7 +53,7 @@ function calculateRSI(arrayOfClosingPrices:number[]) : indicatorType{
     let rsi = 0;
     if (arrayOfClosingPrices.length < 15){
         console.log("Not enough candles to calculate RSI");
-        return {name: "RSI", value:null};
+        return {name: "RSI", value:null, category: "Momentum"};
     }
     const chronologicalPrices = arrayOfClosingPrices.toReversed();
     const initial15Prices = chronologicalPrices.slice(0, 15);
@@ -105,7 +106,7 @@ function calculateRSI(arrayOfClosingPrices:number[]) : indicatorType{
         rsi = 100 - (100 / (1 + relativeStrength))
     }
     
-    return {name: "RSI", value: rsi};
+    return {name: "RSI", value: rsi, category: "Momentum"};
 
 }
 
@@ -140,7 +141,7 @@ function calculateMACD(arrayOfClosingPrices: number[]): indicatorType[]{
     const ema12 = calculateEMA(arrayOfClosingPrices, 12).history?.slice(14);
     const ema26 = calculateEMA(arrayOfClosingPrices, 26).history
     if (ema12 == null || ema26 == null){
-        return [{name: "MACD", value: null}]
+        return [{name: "MACD", value: null, category: "Momentum"}]
     }
 
     let macdLine = 0;
@@ -157,7 +158,7 @@ function calculateMACD(arrayOfClosingPrices: number[]): indicatorType[]{
     let histogram = 0;
     const histogramHistory = [];
     if (signalLine.history == null || signalLine.value == null){
-        return [{name: "MACD", value: null}];
+        return [{name: "MACD", value: null, category: "Momentum"}];
     }
 
     for(let i = 0; i < macdLineArray.length; i++){
@@ -166,28 +167,28 @@ function calculateMACD(arrayOfClosingPrices: number[]): indicatorType[]{
     }
     
 
-    return [ {name: "MACD", value: macdLine, history: macdLineHistory}, {name: "Signal Line", value: signalLine.value, history: signalLine.history}, {name: "MACD Histogram", value: histogram, history: histogramHistory} ]
+    return [ {name: "MACD", value: macdLine, history: macdLineHistory,category: "Momentum"}, {name: "Signal Line", value: signalLine.value, history: signalLine.history, category: "Momentum"}, {name: "MACD Histogram", value: histogram, history: histogramHistory, category: "Momentum"} ]
 }
 
-function calculateBB(arrayOfClosingPrices: number[]){
+function calculateBB(arrayOfClosingPrices: number[]): indicatorType[]{
     const middle = getSMA(20, arrayOfClosingPrices).value;
     const standardDeviation = calculateSD(arrayOfClosingPrices).value;
 
     if (standardDeviation == null || middle == null){
-        return [ {name: "BB Upper", value: null}, {name: "BB Middle", value: null}, {name: "BB Lower", value: null} ]
+        return [ {name: "BB Upper", value: null, category: "Volatility"}, {name: "BB Middle", value: null, category: "Volatility"}, {name: "BB Lower", value: null, category: "Volatility"} ]
     }
     const upper = middle + (2 * standardDeviation);
     const lower = middle - (2 * standardDeviation);
 
-    return [ {name: "BB Upper", value: upper}, {name: "BB Middle", value: middle}, {name: "BB Lower", value: lower} ]
+    return [ {name: "BB Upper", value: upper, category: "Volatility"}, {name: "BB Middle", value: middle, category: "Volatility"}, {name: "BB Lower", value: lower, category: "Volatility"} ]
 
 
 }
 
-function calculateATR(arrayOfCandles: Candle[], period: number = 14,){
+function calculateATR(arrayOfCandles: Candle[], period: number = 14,) : indicatorType{
     
     if (arrayOfCandles.length < period + 1){
-        return {name: "ATR " + period, value: null};
+        return {name: "ATR " + period, value: null, category: "Volatility"};
     }
     const initialCandles = arrayOfCandles.toReversed().slice(0, period + 1)
     let firstATRsSum = 0
@@ -217,14 +218,14 @@ function calculateATR(arrayOfCandles: Candle[], period: number = 14,){
         atrHistory.push(atr)
     }
 
-    return {name: "ATR " + period, value: atr, history: atrHistory}
+    return {name: "ATR " + period, value: atr, history: atrHistory, category: "Volatility"}
 
 
 }
-function calculateRV(arrayOfCandles: Candle[], period: number = 20,){
+function calculateRV(arrayOfCandles: Candle[], period: number = 20,): indicatorType{
 
     if (arrayOfCandles.length < period + 1){
-        return {name: "RV " + period, value: null};
+        return {name: "RV " + period, value: null, category: "Volume"};
     }
     
     const initialCandles = arrayOfCandles.slice(1, period + 1).toReversed()
@@ -233,20 +234,20 @@ function calculateRV(arrayOfCandles: Candle[], period: number = 20,){
     const averageVolume = sumOfVolumes / period
 
     if (averageVolume === 0){
-        return {name: "RV " + period, value: null}
+        return {name: "RV " + period, value: null, category: "Volume"}
     }
 
     const rvol = arrayOfCandles[0].volume / averageVolume
 
 
 
-    return {name: "RV " + period, value: rvol}
+    return {name: "RV " + period, value: rvol, category: "Volume"}
 
 
 }
 
 
-export default function getTechnicalIndicators(stockData: Candle[]) {
+export default function getTechnicalIndicators(stockData: Candle[]): indicatorType[]{
     const closingPrices = stockData.map((candle) => candle.close);
 
     return [...calculateSMA(closingPrices), calculateRSI(closingPrices), ...calculateMACD(closingPrices), ...calculateBB(closingPrices), calculateATR(stockData), calculateRV(stockData)];

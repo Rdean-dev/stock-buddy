@@ -1,7 +1,6 @@
-import datas from '../data/mockDailyIBMData.json';
 //import datas from '../data/mockSearchDataBA.json';
 
-import type {TwelveDataTSEntry,TwelveDataTSResponse ,RecommendationTrends, WatchlistStock, StockProfile, AlphaVantageDailyResponse, MarketState} from '../types/stock';
+import type { MarketState, RecommendationTrends, StockProfile, TwelveDataTSEntry, WatchlistStock } from '../types/stock';
 
 
 const avApiKey = process.env.EXPO_PUBLIC_ALPHA_VANTAGE_API_KEY;

@@ -1,7 +1,7 @@
-import type { AlphaVantageDailyResponse } from '../types/stock';
+import type { TwelveDataTSEntry } from '../types/stock';
 
 type SparklineProps = {
-    historicalData: AlphaVantageDailyResponse;
+    historicalData: TwelveDataTSEntry[];
 };
 
 export default function Sparkline(_props: SparklineProps) {

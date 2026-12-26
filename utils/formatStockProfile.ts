@@ -1,5 +1,5 @@
 
-import type { WatchlistStock, StockProfile, AlphaVantageDailyResponse } from '../types/stock';
+import type { StockProfile } from '../types/stock';
 
 export default function formatStockProfile(profile:StockProfile | undefined | null, ) {
 

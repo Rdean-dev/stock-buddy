@@ -1,13 +1,13 @@
-import {useState, useEffect, useRef} from "react";
-import { Text, StyleSheet, ScrollView, View, AppState, useWindowDimensions} from 'react-native';
+import { useEffect, useRef, useState } from "react";
+import { AppState, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import Marker from "../components/Marker";
+import StockSearchbar from '../components/StockSearchbar';
 import StockTable from "../components/StockTable";
-import { getStockProfile, getMarketStatus, getStockData } from "../services/stockService";
-import  StockSearchbar  from '../components/StockSearchbar';
-import { theme } from "../constants/theme";
-import { mockWatchlist, mockProfileData, mockHistoricalData, } from '../utils/test';
-import type {WatchlistStock, StockProfile, MarketState, AlphaVantageDailyResponse} from '../types/stock';
-import  Marker  from "../components/Marker";
 import { Breakpoints } from '../constants/breakpoints';
+import { theme } from "../constants/theme";
+import { getMarketStatus, getStockData, getStockProfile } from "../services/stockService";
+import type { MarketState, StockProfile, TwelveDataTSEntry, WatchlistStock } from '../types/stock';
+import { mockHistoricalData, mockProfileData, mockWatchlist, } from '../utils/test';
 
 const USE_MOCK_DATA = true;
 
@@ -31,7 +31,7 @@ export default function WatchlistScreen(){
 
     const [marketState, setMarketState] = useState<MarketState | null>(null);
 
-    const [historicalData, setHistoricalData] = useState<Partial<Record<string, AlphaVantageDailyResponse>>>(USE_MOCK_DATA ? mockHistoricalData : {});
+    const [historicalData, setHistoricalData] = useState<Partial<Record<string, TwelveDataTSEntry[]>>>(USE_MOCK_DATA ? mockHistoricalData : {});
 
     let marketStatement = '';
 

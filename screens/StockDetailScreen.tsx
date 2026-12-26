@@ -1,18 +1,18 @@
 
+import { useQuery } from "@tanstack/react-query";
 import { useLocalSearchParams } from "expo-router";
 import React, { useEffect, useState } from "react";
-import { Image, ScrollView, StyleSheet, Text, useWindowDimensions, View, ActivityIndicator} from 'react-native';
+import { ActivityIndicator, Image, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import AnalystSentimentCard from "../components/AnalystSentimentCard";
 import StockChart from "../components/StockChart";
 import { Breakpoints } from '../constants/breakpoints';
 import { theme } from "../constants/theme";
 import { getStockData, getStockProfile } from "../services/stockService";
-import { getPriceActionSummary, getRecentNewsSummary, getAnalystRecommendations } from "../services/stockSummaryService";
-import type { AlphaVantageDailyResponse, StockProfile, StockSummary, RecommendationTrends} from '../types/stock';
+import { getAnalystRecommendations, getPriceActionSummary, getRecentNewsSummary } from "../services/stockSummaryService";
+import type { RecommendationTrends, StockProfile, TwelveDataTSEntry } from '../types/stock';
 import formatStockProfile from "../utils/formatStockProfile";
-import AnalystSentimentCard from "../components/AnalystSentimentCard";
-import { useQuery } from "@tanstack/react-query";
-
-
+import TechnicalIndicatorsCard from "../components/TechnicalIndicatorsCard";
+import normalizeCandleData from "../utils/normalizeCandleData";
 const USE_MOCK_DATA = false;
 const mockRecommendation: RecommendationTrends = {
     symbol: "AAPL",
@@ -33,7 +33,7 @@ export default function StockDetailScreen() {
     const { ticker } = useLocalSearchParams<{ ticker: string }>();
     const [startDate, setStartDate] = useState<Date | null>(null);
     const [endDate, setEndDate] = useState<Date | null>(null);
-    const [selectedStockData, setSelectedStockData] = useState<AlphaVantageDailyResponse | null>(null);
+    const [selectedStockData, setSelectedStockData] = useState<TwelveDataTSEntry[] | null>(null);
     const [selectedInterval, setSelectedInterval] = useState<number | null>(null);
     const [profileData, setProfileData] = useState<StockProfile | null>(null);
 
@@ -97,7 +97,10 @@ export default function StockDetailScreen() {
     });
     
     const dateInterval = (numOfMonths: number) => {
-        const latestDate = Object.keys(selectedStockData?.["Time Series (Daily)"] ?? {}).sort().pop();
+        const latestDate = selectedStockData?.reduce<string | undefined>(
+            (latest, entry) => !latest || entry.datetime > latest ? entry.datetime : latest,
+            undefined,
+        );
         const today = latestDate ? new Date(`${latestDate}T00:00:00`) : new Date();
 
         const backDate = new Date(today)
@@ -119,6 +122,8 @@ export default function StockDetailScreen() {
 
     const latestRecommends = USE_MOCK_DATA ? mockRecommendation : recommendationsQuery.data?.[0];
 
+
+    const normalizedCandleData = selectedStockData ? normalizeCandleData(selectedStockData) : null
     
     return (
         <>
@@ -170,7 +175,8 @@ export default function StockDetailScreen() {
                 </View>
                 <View style={[styles.rowContainer, {flexDirection: isMobile ? 'column' : 'row',}]}>
                     <View style={styles.halfSection}>
-                        <Text style={styles.sectionTitle}>Technical Pattern Signals</Text>
+                        <Text style={styles.sectionTitle}>Technical Indicators</Text>
+                        {normalizedCandleData && <TechnicalIndicatorsCard stockData={normalizedCandleData}/>}
                     </View>
                     <View style={styles.halfSection}>
                         <Text style={styles.sectionTitle}>Analyst Sentiment</Text>

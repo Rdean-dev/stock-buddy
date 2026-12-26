@@ -1,13 +1,11 @@
-import {CandlestickChart, useCandlestickChart} from 'react-native-wagmi-charts';
-import normalizeCandleData from '../utils/normalizeCandleData';
-import { formatDateAsISODate} from '../utils/formatDate';
-import { StyleSheet, View, Text, Pressable, useWindowDimensions,} from 'react-native';
-import  Marker  from "./Marker";
-import { patternAnnotationVisuals } from "../constants/patternAnnotationVisuals";
-import {useState} from 'react';
-import { theme } from "../constants/theme";
-import type { PatternName, Candle, AlphaVantageDailyResponse, WatchlistStock } from "../types/stock";
+import { useState } from 'react';
+import { Pressable, StyleSheet, Text, useWindowDimensions, View, } from 'react-native';
+import { CandlestickChart, useCandlestickChart } from 'react-native-wagmi-charts';
 import { Breakpoints } from '../constants/breakpoints';
+import { theme } from "../constants/theme";
+import type { Candle, TwelveDataTSEntry } from "../types/stock";
+import { formatDateAsISODate } from '../utils/formatDate';
+import normalizeCandleData from '../utils/normalizeCandleData';
 
 type XAxisProps = {
     candlestickData: Candle[];
@@ -17,7 +15,7 @@ type XAxisProps = {
 type StockChartProps = {
     startDate: Date;
     endDate: Date;
-    stockData: AlphaVantageDailyResponse;
+    stockData: TwelveDataTSEntry[];
     dateInterval: (months: number) => void;
     symbol: string;
     title?: string;
@@ -107,7 +105,7 @@ export default function StockChart({startDate, endDate, stockData, dateInterval,
     const isMobile = width < Breakpoints.mobile;
     const [innerWidth, setInnerWidth] = useState(0);
     
-    if (!stockData?.["Time Series (Daily)"] || !startDate || !endDate) {
+    if (!stockData || !startDate || !endDate) {
         return null;
     }
 
