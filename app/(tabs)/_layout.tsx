@@ -7,6 +7,7 @@ import {BottomTabBar} from '@react-navigation/bottom-tabs';
 import { Suspense, lazy } from 'react';
 import AppHeader from '../../components/navigation/AppHeader';
 import { PlatformPressable } from '@react-navigation/elements';
+import { theme } from "../../constants/theme";
 
 
 export default function TabLayout() {
@@ -15,7 +16,7 @@ export default function TabLayout() {
 
   return (
     <Tabs   tabBar={(props) => isLargeScreen ? (
-      <View style={{ width: 240, minWidth: 0, backgroundColor: 'white',}}>
+      <View style={{ width: 240, backgroundColor: 'white',}}>
         <View style={{flexDirection: 'row',
           alignItems: 'center',
           gap: 10,
