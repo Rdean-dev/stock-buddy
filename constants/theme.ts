@@ -1,5 +1,5 @@
 import { GeistMono_100Thin, GeistMono_500Medium } from "@expo-google-fonts/geist-mono";
-import type { TextStyle } from "react-native";
+import type { TextStyle, ViewStyle } from "react-native";
 
 const fonts = {
     regular: 'Geist_400Regular',
@@ -36,29 +36,33 @@ const colors = {
     hold: '#C9D1D9',
     strongSell: '#A12A2A',
 };
+
+const spacing = {
+    formRowgap: 20,
+    pageHorizontalMargin: 28,
+    sectionTopMargin: 20,
+    cardPadding: 20,
+
+    cardGap: 20,
+    cardInnerGap: 14,
+    rowPadding: 10,
+    titleGap: 12,
+}
+
+const radii = {
+    cardRadius: 14,
+    controlRadius: 10,
+    tileRadius: 8,
+    pill: 999,
+    
+}
 export const theme = {
     fonts,
     colors,
-    spacing: {
-        formRowgap: 20,
-        pageHorizontalMargin: 28,
-        sectionTopMargin: 20,
-        cardPadding: 20,
-
-        cardGap: 20,
-        cardInnerGap: 14,
-        rowPadding: 10,
-        titleGap: 12,
-    },
-    radii:{
-        cardRadius: 14,
-        controlRadius: 10,
-        tileRadius: 8,
-        pill: 999,
-    },
+    spacing,
+    radii,
     typography:{
         labelSize:14,
-        
         labelWeight: "500" as const,
         labelFamily: fonts.medium,
     },
@@ -121,4 +125,28 @@ export const theme = {
         axis:        { fontFamily: fonts.mono, fontSize: 10, color: colors.mutedText },
         pill:        { fontFamily: fonts.bold, fontSize: 11 }
     }satisfies Record<string, TextStyle>,
+    card: {
+        backgroundColor: colors.cardBackgroundColor,
+        borderWidth: 1,
+        borderColor: colors.cardBorderColor,
+        borderRadius: radii.cardRadius,
+        padding: spacing.cardPadding,
+        gap: spacing.cardInnerGap,
+    },
+    cardHeader: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        gap: 12,
+    } satisfies ViewStyle,
+    row: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        paddingVertical: spacing.rowPadding,
+    }satisfies ViewStyle,
+    rowDivider:{
+        borderTopWidth: 1,
+        borderTopColor: colors.cardBorderColor,
+    }
 };

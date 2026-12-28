@@ -16,7 +16,7 @@ export default function TabLayout() {
 
   return (
     <Tabs   tabBar={(props) => isLargeScreen ? (
-      <View style={{ width: 240, backgroundColor: 'white',}}>
+      <View style={{ width: theme.sizes.sidebarWidth, backgroundColor: theme.colors.cardBackgroundColor, borderRightWidth: 1, borderRightColor: 'black'}}>
         <View style={{flexDirection: 'row',
           alignItems: 'center',
           gap: 10,

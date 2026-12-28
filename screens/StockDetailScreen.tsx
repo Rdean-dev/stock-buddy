@@ -13,6 +13,9 @@ import type { RecommendationTrends, StockProfile, TwelveDataTSEntry } from '../t
 import formatStockProfile from "../utils/formatStockProfile";
 import TechnicalIndicatorsCard from "../components/TechnicalIndicatorsCard";
 import normalizeCandleData from "../utils/normalizeCandleData";
+import Card from "../components/Card";
+import CardHeader from "../components/CardHeader";
+
 const USE_MOCK_DATA = false;
 const mockRecommendation: RecommendationTrends = {
     symbol: "AAPL",
@@ -166,34 +169,36 @@ export default function StockDetailScreen() {
                     <Text style={styles.sectionTitle}>About the Company</Text>
                     <Text style={{fontSize: 14, color: theme.colors.labelColor, lineHeight: 22}} numberOfLines={3}>{description}</Text>
                 </View>
-                <View style={styles.section}>
-                    <Text style={styles.sectionTitle}>Price Action Summary</Text>
+                <Card>
+                    <CardHeader>
+                        <Text style={theme.text.cardTitle}>Price Action</Text>
+                        <Text style={theme.text.caption}>Last session</Text>
+                    </CardHeader>
                     {priceActionQuery.isLoading ? (<View style={{flexDirection: 'row'}}><ActivityIndicator/><Text>Loading Price Action Summary...</Text></View>) : 
                         priceActionQuery.isError ? (<Text>Unable to load price action summary.</Text>) : 
-                        priceActionQuery.data?.summary ? (<Text style={{fontSize: 14, color: theme.colors.labelColor, lineHeight: 22}}>{priceActionQuery.data.summary}</Text>) : 
+                        priceActionQuery.data?.summary ? (<Text style={theme.text.body}>{priceActionQuery.data.summary}</Text>) : 
                         (<Text>No Price Action Summary Available</Text>)}
-                </View>
+                </Card>
                 <View style={[styles.rowContainer, {flexDirection: isMobile ? 'column' : 'row',}]}>
-                    <View style={styles.halfSection}>
-                        <Text style={styles.sectionTitle}>Technical Indicators</Text>
+                    <Card>
                         {normalizedCandleData && <TechnicalIndicatorsCard stockData={normalizedCandleData}/>}
-                    </View>
-                    <View style={styles.halfSection}>
+                    </Card>
+                    <Card>
                         <Text style={styles.sectionTitle}>Analyst Sentiment</Text>
                         {recommendationsQuery.isLoading ? (<View style={{flexDirection: 'row'}}><ActivityIndicator/> <Text>Loading analyst ratings...</Text></View>):
                         recommendationsQuery.isError ? (<Text>Unable to load analyst ratings.</Text>):
                         latestRecommends ? (<AnalystSentimentCard latestRecommends={latestRecommends}/>):
                         (<Text>No analyst ratings available.</Text>)}
-                    </View>
+                    </Card>
                 </View>
-                <View style={styles.section}>
+                <Card>
                     <Text style={styles.sectionTitle}>Recent News Summary</Text>
                     {newsSummaryQuery.isLoading ? (<View style={{flexDirection: 'row'}}><ActivityIndicator/><Text>Loading Recent News Summary...</Text></View>) : 
                         newsSummaryQuery.isError ? (<Text>Unable to load recent news summary.</Text>) : 
                         summary ? (<><Text style={{fontSize: 14, color: theme.colors.labelColor, lineHeight: 22}}>{summary?.[0] + "\n\n"}</Text>
                             <View>{summary?.slice(1).map((bullet, index) => (<Text key={index}>• {bullet}</Text>))}</View>
                         </>): (<Text>No recent news available.</Text>)}
-                </View>
+                </Card>
             </ScrollView>
         </>
     );
