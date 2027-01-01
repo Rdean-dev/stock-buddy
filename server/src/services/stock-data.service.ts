@@ -44,7 +44,8 @@ export async function searchStocksData(searchKeyword: string) : Promise<Watchlis
 export async function getStockData(symbol: string, outputsize?: number) : Promise<TwelveDataTSEntry[] | null>{
     const encodedSymbol  = encodeURIComponent(symbol);
     const outputSize = outputsize ? outputsize : 500;
-    const apiUrl =`https://api.twelvedata.com/time_series?symbol=${encodedSymbol}&interval=1day&outputsize=${outputSize}apikey=${tdApiKey}`;
+    const apiUrl =`https://api.twelvedata.com/time_series?symbol=${encodedSymbol}&interval=1day&outputsize=${outputSize}&apikey=${tdApiKey}`;
+
 
 
 

@@ -1,11 +1,13 @@
 import { RecommendationTrends, StockSummary } from "@/types/stock";
 
+const API_BASE_URL = (process.env.EXPO_PUBLIC_API_BASE_URL ?? "http://localhost:3000").replace(/\/$/, "");
+
 
 export async function getPriceActionSummary(symbol:string): Promise<StockSummary | null>{
     
     try {
         const response = await fetch(
-            `http://192.168.6.90:3000/api/price-action-summary/${encodeURIComponent(symbol)}`
+            `${API_BASE_URL}/api/price-action-summary/${encodeURIComponent(symbol)}`
         );
 
         if(!response.ok){
@@ -28,7 +30,7 @@ export async function getRecentNewsSummary(symbol:string): Promise<StockSummary 
     
     try {
         const response = await fetch(
-            `http://192.168.6.90:3000/api/recent-news-summary/${encodeURIComponent(symbol)}`
+            `${API_BASE_URL}/api/recent-news-summary/${encodeURIComponent(symbol)}`
         );
 
         if(!response.ok){
@@ -49,7 +51,7 @@ export async function getRecentNewsSummary(symbol:string): Promise<StockSummary 
 
 export async function getAnalystRecommendations(symbol: string): Promise<RecommendationTrends[]> {
     const response = await fetch(
-        `http://192.168.6.90:3000/api/analyst-recommendations/${encodeURIComponent(symbol)}`
+        `${API_BASE_URL}/api/analyst-recommendations/${encodeURIComponent(symbol)}`
     );
 
     if (!response.ok) {

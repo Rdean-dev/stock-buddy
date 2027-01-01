@@ -180,15 +180,17 @@ export default function StockDetailScreen() {
                         (<Text>No Price Action Summary Available</Text>)}
                 </Card>
                 <View style={[styles.rowContainer, {flexDirection: isMobile ? 'column' : 'row',}]}>
-                    <Card>
+                    <View style={{flex: 1}}>
                         {normalizedCandleData && <TechnicalIndicatorsCard stockData={normalizedCandleData}/>}
-                    </Card>
+                    </View>
                     <Card>
-                        <Text style={styles.sectionTitle}>Analyst Sentiment</Text>
-                        {recommendationsQuery.isLoading ? (<View style={{flexDirection: 'row'}}><ActivityIndicator/> <Text>Loading analyst ratings...</Text></View>):
-                        recommendationsQuery.isError ? (<Text>Unable to load analyst ratings.</Text>):
-                        latestRecommends ? (<AnalystSentimentCard latestRecommends={latestRecommends}/>):
-                        (<Text>No analyst ratings available.</Text>)}
+                        <View style={{flex: 1}}>
+                            <Text style={styles.sectionTitle}>Analyst Sentiment</Text>
+                            {recommendationsQuery.isLoading ? (<View style={{flexDirection: 'row'}}><ActivityIndicator/> <Text>Loading analyst ratings...</Text></View>):
+                            recommendationsQuery.isError ? (<Text>Unable to load analyst ratings.</Text>):
+                            latestRecommends ? (<AnalystSentimentCard latestRecommends={latestRecommends}/>):
+                            (<Text>No analyst ratings available.</Text>)}
+                        </View>
                     </Card>
                 </View>
                 <Card>
